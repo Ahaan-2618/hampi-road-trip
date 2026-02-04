@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hampi Road Trip Itinerary - Feb 20-22</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #ff6b35, #f7c59f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #8892b0;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #8892b0;
+            margin-top: 5px;
+        }
+        
+        /* Route Chart */
+        .route-chart {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .route-chart h2 {
+            color: #f7c59f;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+        }
+        
+        .route-visual {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            overflow-x: auto;
+        }
+        
+        .location-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+        
+        .node-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .node-start { background: linear-gradient(135deg, #00b894, #00cec9); }
+        .node-stop { background: linear-gradient(135deg, #fdcb6e, #f39c12); }
+        .node-dest { background: linear-gradient(135deg, #e17055, #d63031); }
+        .node-end { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+        
+        .node-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .node-time {
+            font-size: 0.75rem;
+            color: #8892b0;
+        }
+        
+        .route-line {
+            flex: 1;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b35, #f7c59f);
+            margin: 0 10px;
+            position: relative;
+            min-width: 60px;
+        }
+        
+        .route-line::after {
+            content: attr(data-distance);
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: #ff6b35;
+            white-space: nowrap;
+        }
+        
+        /* Day Cards */
+        .day-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .day-header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .day-1 .day-header { background: linear-gradient(90deg, rgba(0, 184, 148, 0.3), transparent); }
+        .day-2 .day-header { background: linear-gradient(90deg, rgba(225, 112, 85, 0.3), transparent); }
+        .day-3 .day-header { background: linear-gradient(90deg, rgba(108, 92, 231, 0.3), transparent); }
+        
+        .day-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .day-1 .day-title { color: #00cec9; }
+        .day-2 .day-title { color: #e17055; }
+        .day-3 .day-title { color: #a29bfe; }
+        
+        .day-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #8892b0;
+        }
+        
+        .day-content {
+            padding: 25px;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #ff6b35, #f7c59f);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 25px;
+        }
+        
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #ff6b35;
+            border-radius: 50%;
+            border: 3px solid #1a1a2e;
+        }
+        
+        .timeline-time {
+            font-size: 0.85rem;
+            color: #ff6b35;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-desc {
+            font-size: 0.9rem;
+            color: #8892b0;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #f7c59f;
+        }
+        
+        /* Checklist */
+        .checklist {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .checklist h2 {
+            color: #f7c59f;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff6b35;
+            border-radius: 4px;
+        }
+        
+        /* Places Grid */
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .place-tag {
+            background: rgba(255, 107, 53, 0.15);
+            padding: 10px 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+        
+        .place-tag.must-see {
+            background: rgba(0, 184, 148, 0.15);
+            border-color: rgba(0, 184, 148, 0.3);
+        }
+        
+        /* Table */
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .summary-table th,
+        .summary-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .summary-table th {
+            background: rgba(255, 107, 53, 0.2);
+            color: #f7c59f;
+            font-weight: 600;
+        }
+        
+        .summary-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                color: #333;
+            }
+            .day-card {
+                break-inside: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .stats-bar {
+                gap: 15px;
+            }
+            .route-visual {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .route-line {
+                width: 4px;
+                height: 40px;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏍️ Hampi Road Trip</h1>
+            <p class="subtitle">February 20 - 22, 2026 | Bengaluru → Chitradurga → Hampi → Penukonda → Bengaluru</p>
+        </header>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value">760+</div>
+                <div class="stat-label">Total KM</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Days</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">2</div>
+                <div class="stat-label">Nights</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">15+</div>
+                <div class="stat-label">Places to See</div>
+            </div>
+        </div>
+        
+        <!-- Route Chart -->
+        <section class="route-chart">
+            <h2>📍 Route Overview</h2>
+            <div class="route-visual">
+                <div class="location-node">
+                    <div class="node-circle node-start">🏙️</div>
+                    <div class="node-name">Bengaluru</div>
+                    <div class="node-time">Day 1: 1:00 AM</div>
+                </div>
+                <div class="route-line" data-distance="220 km • 4h"></div>
+                <div class="location-node">
+                    <div class="node-circle node-stop">🏰</div>
+                    <div class="node-name">Chitradurga</div>
+                    <div class="node-time">7:00 AM</div>
+                </div>
+                <div class="route-line" data-distance="155 km • 3h"></div>
+                <div class="location-node">
+                    <div class="node-circle node-dest">🛕</div>
+                    <div class="node-name">Hampi</div>
+                    <div class="node-time">~11:00 AM</div>
+                </div>
+                <div class="route-line" data-distance="254 km • 5.5h"></div>
+                <div class="location-node">
+                    <div class="node-circle node-stop">⛰️</div>
+                    <div class="node-name">Penukonda</div>
+                    <div class="node-time">Day 3: ~5:30 PM</div>
+                </div>
+                <div class="route-line" data-distance="130 km • 2.5h"></div>
+                <div class="location-node">
+                    <div class="node-circle node-end">🏠</div>
+                    <div class="node-name">Bengaluru</div>
+                    <div class="node-time">10-11 PM</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Day 1 -->
+        <article class="day-card day-1">
+            <div class="day-header">
+                <h2 class="day-title">Day 1 — Thursday, Feb 20</h2>
+                <div class="day-meta">
+                    <span class="meta-item">📍 BLR → Chitradurga → Hampi</span>
+                    <span class="meta-item">🛣️ 375+ km</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">1:00 AM</div>
+                        <div class="timeline-title">🚗 Depart Bengaluru</div>
+                        <div class="timeline-desc">Start the night drive. Route: NH48 via Tumkur. Keep energy drinks & snacks ready!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">3:00 - 5:00 AM</div>
+                        <div class="timeline-title">☕ Road Break</div>
+                        <div class="timeline-desc">2-hour break for rest/tea/snacks. Midway point around Davangere area.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">7:00 - 8:00 AM</div>
+                        <div class="timeline-title">🏰 Arrive Chitradurga</div>
+                        <div class="timeline-desc">Optional: Quick visit to <span class="highlight">Chitradurga Fort</span> (Stone Fortress). Great for sunrise photos!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">8:00 AM</div>
+                        <div class="timeline-title">🛣️ Continue to Hampi</div>
+                        <div class="timeline-desc">155 km stretch via Hospet. Scenic route through Karnataka countryside.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">~11:00 AM</div>
+                        <div class="timeline-title">🏨 Check-in at Resort</div>
+                        <div class="timeline-desc">Freshen up. Join <span class="highlight">Work Huddle</span> if needed.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">12:00 - 4:00 PM</div>
+                        <div class="timeline-title">🏊 Chill & Pool Time</div>
+                        <div class="timeline-desc">Rest, lunch at resort, enjoy the pool. Recover from the night drive!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">4:30 - 5:00 PM</div>
+                        <div class="timeline-title">⛰️ Head to Anjanadri Hill</div>
+                        <div class="timeline-desc">Birthplace of Lord Hanuman. 575 steps to the top!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">5:30 - 6:30 PM</div>
+                        <div class="timeline-title">🌅 Sunset at Anjanadri</div>
+                        <div class="timeline-desc">Breathtaking panoramic views of Hampi ruins at golden hour. <span class="highlight">Must-Do!</span></div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">8:00 PM onwards</div>
+                        <div class="timeline-title">🥂 Dinner & Drinks</div>
+                        <div class="timeline-desc">Relaxed evening at resort. Early sleep recommended for Day 2!</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+        
+        <!-- Day 2 -->
+        <article class="day-card day-2">
+            <div class="day-header">
+                <h2 class="day-title">Day 2 — Friday, Feb 21</h2>
+                <div class="day-meta">
+                    <span class="meta-item">📍 Hampi Exploration</span>
+                    <span class="meta-item">🚶 Full Day Sightseeing</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">6:00 AM</div>
+                        <div class="timeline-title">🌄 Early Start</div>
+                        <div class="timeline-desc">Wake up early to beat the heat. Quick breakfast at resort.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">7:00 - 8:30 AM</div>
+                        <div class="timeline-title">🛕 Virupaksha Temple</div>
+                        <div class="timeline-desc">Start at this iconic 7th-century temple. Morning prayers create magical atmosphere!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">9:00 - 10:30 AM</div>
+                        <div class="timeline-title">🚗 Vijaya Vittala Temple Complex</div>
+                        <div class="timeline-desc">Home of the famous <span class="highlight">Stone Chariot</span> & Musical Pillars. UNESCO World Heritage Site!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">11:00 AM - 12:30 PM</div>
+                        <div class="timeline-title">🏛️ Royal Enclosure & Hazara Rama</div>
+                        <div class="timeline-desc">Explore the ancient royal complex. Hazara Rama has stunning Ramayana carvings.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">12:30 - 2:30 PM</div>
+                        <div class="timeline-title">🍽️ Lunch & Rest</div>
+                        <div class="timeline-desc">Return to resort. Beat the afternoon heat with lunch & quick pool dip.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">3:00 - 5:00 PM</div>
+                        <div class="timeline-title">📸 Photo Spots & Exploration</div>
+                        <div class="timeline-desc">Elephant Stables, Lotus Mahal, Queen's Bath, Hemakuta Hill temples.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">5:00 - 6:30 PM</div>
+                        <div class="timeline-title">🌅 Sunset at Matanga Hill</div>
+                        <div class="timeline-desc"><span class="highlight">BEST SUNSET POINT!</span> 30-min climb. 360° view of entire Hampi. Unforgettable!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">8:00 PM onwards</div>
+                        <div class="timeline-title">🎉 Pool Party Night</div>
+                        <div class="timeline-desc">Celebrate the trip! Drinks, music, pool time at the resort.</div>
+                    </div>
+                </div>
+                
+                <h3 style="color: #f7c59f; margin: 25px 0 15px 0;">📍 Must-Visit Places</h3>
+                <div class="places-grid">
+                    <div class="place-tag must-see">Stone Chariot ⭐</div>
+                    <div class="place-tag must-see">Virupaksha Temple ⭐</div>
+                    <div class="place-tag must-see">Vijaya Vittala ⭐</div>
+                    <div class="place-tag must-see">Matanga Hill Sunset ⭐</div>
+                    <div class="place-tag">Hazara Rama Temple</div>
+                    <div class="place-tag">Elephant Stables</div>
+                    <div class="place-tag">Lotus Mahal</div>
+                    <div class="place-tag">Queen's Bath</div>
+                    <div class="place-tag">Hemakuta Hill</div>
+                    <div class="place-tag">Achyutaraya Temple</div>
+                </div>
+            </div>
+        </article>
+        
+        <!-- Day 3 -->
+        <article class="day-card day-3">
+            <div class="day-header">
+                <h2 class="day-title">Day 3 — Saturday, Feb 22</h2>
+                <div class="day-meta">
+                    <span class="meta-item">📍 Hampi → Penukonda → Bengaluru</span>
+                    <span class="meta-item">🛣️ 384+ km</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">8:00 - 10:00 AM</div>
+                        <div class="timeline-title">☀️ Leisurely Morning</div>
+                        <div class="timeline-desc">Sleep in a bit. Enjoy breakfast. Final pool time or missed spots nearby.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">11:00 AM</div>
+                        <div class="timeline-title">🏨 Checkout</div>
+                        <div class="timeline-desc">Pack up and checkout from resort.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">11:15 AM</div>
+                        <div class="timeline-title">🚗 Depart for Penukonda</div>
+                        <div class="timeline-desc">254 km journey via Anantapur route. Scenic drive through Andhra Pradesh.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">~3:30 PM</div>
+                        <div class="timeline-title">☕ Rest Stop</div>
+                        <div class="timeline-desc">1-hour break for lunch/tea. Stretch your legs!</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">~5:30 PM</div>
+                        <div class="timeline-title">⛰️ Penukonda Fort</div>
+                        <div class="timeline-desc">Experience the famous <span class="highlight">Hairpin Bends!</span> Great for bike/car photography. Historical Vijayanagara fort.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">6:30 PM</div>
+                        <div class="timeline-title">🚗 Final Leg to Bengaluru</div>
+                        <div class="timeline-desc">130+ km remaining. Route via NH44/Hindupur.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">8:00 - 9:00 PM</div>
+                        <div class="timeline-title">🍽️ Dinner Stop</div>
+                        <div class="timeline-desc">Dinner at a highway restaurant or in Bengaluru outskirts.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">10:00 - 11:00 PM</div>
+                        <div class="timeline-title">🏠 Reach Bengaluru</div>
+                        <div class="timeline-desc">Trip complete! Home sweet home. 🎉</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+        
+        <!-- Summary Table -->
+        <section class="route-chart">
+            <h2>📊 Trip Summary Chart</h2>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Date</th>
+                        <th>Route</th>
+                        <th>Distance</th>
+                        <th>Drive Time</th>
+                        <th>Key Activities</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Day 1</strong></td>
+                        <td>Feb 20 (Thu)</td>
+                        <td>BLR → Chitradurga → Hampi</td>
+                        <td>375+ km</td>
+                        <td>~7h (+ 2h break)</td>
+                        <td>Night drive, Resort check-in, Anjanadri sunset</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Day 2</strong></td>
+                        <td>Feb 21 (Fri)</td>
+                        <td>Hampi exploration</td>
+                        <td>~30 km local</td>
+                        <td>-</td>
+                        <td>All temples, Stone Chariot, Matanga sunset, Pool party</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Day 3</strong></td>
+                        <td>Feb 22 (Sat)</td>
+                        <td>Hampi → Penukonda → BLR</td>
+                        <td>384+ km</td>
+                        <td>~8h (+ 1h break)</td>
+                        <td>Checkout, Hairpin bends, Dinner, Home</td>
+                    </tr>
+                    <tr style="background: rgba(255, 107, 53, 0.1);">
+                        <td colspan="3"><strong>TOTAL</strong></td>
+                        <td><strong>~760+ km</strong></td>
+                        <td><strong>~15h driving</strong></td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Checklist -->
+        <section class="checklist">
+            <h2>✅ Packing Checklist</h2>
+            <div class="checklist-grid">
+                <div class="checklist-item"><div class="checkbox"></div>Valid ID Proofs</div>
+                <div class="checklist-item"><div class="checkbox"></div>Cash + Cards</div>
+                <div class="checklist-item"><div class="checkbox"></div>Sunscreen & Hat</div>
+                <div class="checklist-item"><div class="checkbox"></div>Comfortable Shoes</div>
+                <div class="checklist-item"><div class="checkbox"></div>Water Bottles</div>
+                <div class="checklist-item"><div class="checkbox"></div>Camera/Phone Charger</div>
+                <div class="checklist-item"><div class="checkbox"></div>Swimwear</div>
+                <div class="checklist-item"><div class="checkbox"></div>Energy Drinks/Snacks</div>
+                <div class="checklist-item"><div class="checkbox"></div>First Aid Kit</div>
+                <div class="checklist-item"><div class="checkbox"></div>Light Jacket (evenings)</div>
+                <div class="checklist-item"><div class="checkbox"></div>Playlist Ready 🎵</div>
+                <div class="checklist-item"><div class="checkbox"></div>FastTag Recharged</div>
+            </div>
+        </section>
+        
+        <footer style="text-align: center; padding: 30px; color: #8892b0; font-size: 0.9rem;">
+            <p>🏍️ Safe travels! Enjoy the journey as much as the destination.</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">Pro tip: Start the night drive only if you're well-rested. Take turns driving!</p>
+        </footer>
+    </div>
+</body>
+</html>
